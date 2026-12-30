@@ -3,91 +3,753 @@
 <head>
 <meta charset="UTF-8">
 <title>About – Peer Boysen</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<script>
+/* Gemerkte Sprache setzen, bevor die Seite sichtbar wird. Standard ist Englisch. */
+try { if (localStorage.getItem('lang') === 'de') document.documentElement.lang = 'de'; } catch (e) {}
+</script>
 
 <style>
+:root {
+  --ground: #323232;
+  --body: #1f1f1f;
+  --side: 30px;
+  --node-font: Verdana, Geneva, "DejaVu Sans", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
 html, body {
   margin: 0;
   padding: 0;
-  background: #000;
+  background: var(--ground);
   color: #fff;
+  color-scheme: dark;
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  padding: 40px 30px;
+  --left: max(var(--side), env(safe-area-inset-left));
+  --right: max(var(--side), env(safe-area-inset-right));
+  padding: 40px 0 calc(40px + env(safe-area-inset-bottom));
+  overflow-anchor: none;
 }
 
-a {
-  color: white;
-  text-decoration: none;
-  opacity: 0.8;
+/* Nur die gewählte Sprache zeigen */
+html[lang="de"] body [lang="en"],
+html[lang="en"] body [lang="de"] { display: none; }
+
+a { color: white; }
+a:hover { color: #f4b52e; }
+a:focus-visible, button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+.top, .hint, .zoom, .contact, .foot {
+  width: min(980px, 100% - var(--left) - var(--right));
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 
-a:hover {
-  opacity: 1;
-  text-decoration: underline;
+/* ================= KOPF ================= */
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-bottom: 36px;
 }
 
-h1 {
-  margin: 0 0 20px 0;
-  font-size: 32px;
-  font-weight: 500;
+h1 { margin: 0 0 8px; font-size: 32px; font-weight: 500; }
+.top p { margin: 0; font-size: 16px; line-height: 1.5; }
+
+.top .now { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; column-gap: 22px; margin-top: 6px; }
+.now span { font-weight: 700; }
+.now a { padding: 10px 0; }
+
+.lang { display: flex; flex: none; border-radius: 3px; overflow: hidden; }
+.lang button {
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--body);
+  color: #fff;
+  font: 13px var(--node-font);
+  cursor: pointer;
+}
+html[lang="de"] .lang [value="de"],
+html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
+
+/* ================= NODE GRAPH ================= */
+/* Aufbau und Farben aus Peers Nuke-Script: Background oben, B-Pipe senkrecht,
+   A-Inputs von links in die Merges, unten der Freelancer-Node. */
+
+.graph {
+  --trunk: 214px;   /* Abstand der B-Pipe vom rechten Rand */
+  --box: 400px;     /* Breite der Textfelder */
+  --edge: 16px;     /* B-Pipe bis zum rechten Rand des CV-Felds */
+  --input: 76px;    /* sichtbare Länge der A-Inputs */
+  position: relative;
+  max-width: 980px;
+  margin: 0 auto;
+  font-family: var(--node-font);
 }
 
-p {
-  margin: 0 0 14px 0;
-  font-size: 15px;
-  line-height: 1.5;
-  opacity: 0.85;
-  max-width: 640px;
+.box {
+  position: relative;
+  padding: 18px 16px 46px;
+  border-top: 5px solid var(--lip);
+  background: var(--fill);
+}
+.box h2, .box h3 { margin: 0 0 4px; font: inherit; }
+.box p { margin: 0; }
+.box { font-size: 15px; line-height: 1.5; }
+
+/* Oben: links Sticky Note und Tools, rechts Foto und Background.
+   Die B-Pipe unter dem Background füllt die restliche Höhe. */
+.head { display: flex; justify-content: space-between; }
+.intro { width: 520px; padding-bottom: 34px; }
+.start { display: flex; flex: 1; flex-direction: column; }
+.start > .gap:last-child { flex: 1 0 26px; }
+
+/* Sticky Note oben links, ohne Pipe */
+.sticky {
+  padding: 20px 22px 10px;
+  background: #d6cf7c;
+  color: #000;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.sticky h2 { margin: 0 0 10px; font-size: 28px; font-weight: 700; line-height: 1.25; }
+.sticky p { margin: 0; }
+.sticky .name { display: block; margin-top: 14px; font-size: 11px; text-align: center; }
+
+/* Tools mit Logos (Dateien im Ordner logos) */
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 16px;
+  margin-top: 26px;
+  padding: 18px 22px 22px;
+  background: #121212;
+}
+.tools h2 { grid-column: 1 / -1; margin: 0; font-size: 24px; font-weight: 400; line-height: 1.25; }
+.tools h3 { margin: 0 0 6px; color: #b4b4b4; font-size: 13px; font-weight: 400; }
+.tools ul { margin: 0; padding: 0; list-style: none; }
+.tools li { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; line-height: 1.3; }
+.tools img { flex: none; padding: 3px; object-fit: contain; }
+.tools [src*="nukex"], .tools [src*="hiero"], .tools [src*="resolve"] { padding: 0; }
+
+/* Read-Node mit Foto, läuft von oben in den Background */
+.read {
+  width: 320px;
+  margin: 0 calc(var(--trunk) - 160px) 0 auto;
+  padding: 6px;
+  background: #c9c59a;
+  color: #000;
+}
+.read img { display: block; width: 100%; height: auto; }
+.read figcaption { padding: 6px 0 2px; font-size: 12px; line-height: 1.35; text-align: center; }
+
+.background {
+  --fill: #2a2a2a;
+  --lip: #3e3e3e;
+  width: var(--box);
+  margin-left: auto;
+  margin-right: calc(var(--trunk) - var(--box) / 2);
 }
 
-/* Mobile */
+.cv {
+  position: relative;
+  margin-right: calc(var(--trunk) - var(--edge));
+  padding: 22px calc(var(--edge) + var(--input)) 40px 0;
+  border-top: 5px solid #8686db;
+  background: #7171c6;
+}
+.cv h2 {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  margin: 0;
+  color: #000;
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.job {
+  --fill: #494949;
+  --lip: #5d5d5d;
+  width: var(--box);
+  margin: 0 0 34px auto;
+}
+.job:last-child { margin-bottom: 0; }
+.infected { --fill: #192235; --lip: #2d3649; }
+.sehsucht { --fill: #491e18; --lip: #5d322c; }
+
+.freelance {
+  --fill: #323232;
+  --lip: #439c74;
+  width: calc(var(--box) + 24px);
+  margin-left: auto;
+  margin-right: calc(var(--trunk) - 8px);
+  padding-right: 34px;
+  border: 2px solid #2e8a62;
+  border-top: 7px solid var(--lip);
+}
+
+/* ================= PIPES ================= */
+
+/* B-Pipe: jedes Stück gehört zu dem Feld, durch das es läuft */
+.background::after, .gap::after, .cv::after, .freelance::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: var(--pipe);
+  width: 2px;
+  background: #000;
+}
+.gap { position: relative; height: 26px; --pipe: calc(var(--trunk) - 1px); }
+.gap.long { height: 60px; }
+.background::after { --pipe: calc(var(--box) / 2 - 1px); top: auto; height: 26px; }
+.cv::after { --pipe: calc(var(--edge) - 1px); top: -5px; }
+.freelance::after { --pipe: 5px; top: -7px; bottom: 16px; }
+
+/* Weißer Punkt am Anfang einer Pipe */
+.background::before, .wire::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 5px;
+  height: 5px;
+  background: #fff;
+}
+.background::before { right: calc(var(--box) / 2 - 2.5px); bottom: 24px; }
+
+/* A-Input: von der Feldmitte waagerecht in den Merge */
+.wire {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  right: calc(var(--input) * -1);
+  bottom: 20px;
+  height: 2px;
+  background: #000;
+}
+.wire::before { left: -2px; top: -1.5px; }
+
+/* Merges: aus der Ferne ein blauer Balken, beim Reinzoomen erscheint der Name */
+.merge {
+  position: absolute;
+  z-index: 2;
+  width: 36px;
+  height: 10px;
+  background: linear-gradient(#5b6fe0, #3b4aa8);
+}
+.wire .merge { right: -18px; top: -4px; }
+.merge span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.5);
+  transition: opacity 0.2s;
+}
+.names .merge span { opacity: 1; }
+
+/* Inputs wie in Nuke: A von links, B von oben, gelb mitten auf der Linie */
+.merge i {
+  position: absolute;
+  color: #ffe600;
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 1px #000, 0 0 1px #000, 0 0 2px #000;
+  transform: translate(-50%, -50%);
+}
+.merge .a { left: -26px; top: 5px; }
+.merge .b { left: 18px; top: -18px; }
+
+/* Dot am Ende der B-Pipe */
+.dot {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 10px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c8c8c8;
+}
+
+/* ================= ZOOM ================= */
+/* Der Graph wächst in der Seite mit. Hoch und runter geht es deshalb immer
+   mit dem normalen Scrollen, seitlich scrollt nur der Graph. */
+
+.hint { height: 44px; margin: 0; color: #c8c8c8; font-size: 14px; line-height: 44px; }
+.hint .touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .hint .mouse { display: none; }
+  .hint .touch { display: inline; }
+}
+
+.zoom {
+  position: sticky;
+  top: 10px;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  height: 44px;
+  margin-top: -44px !important;
+  margin-bottom: 20px !important;
+  pointer-events: none;
+}
+.zoom button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: #1f1f1f;
+  color: #fff;
+  font: 14px var(--node-font);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.zoom button:hover { background: #4a4a4a; }
+.zoom .percent { width: 68px; }
+
+.view {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 var(--right) 0 var(--left);
+  scrollbar-width: none;
+  touch-action: pan-x pan-y; /* zwei Finger übernimmt das Script */
+}
+.view::-webkit-scrollbar { display: none; }
+.view:focus-visible { outline: 1px solid #a0a0a0; outline-offset: -1px; }
+.view.scaled { padding: 0; }
+.view.scaled .stage { position: relative; }
+.view.scaled .graph { position: absolute; top: 0; margin: 0; max-width: none; transform-origin: 0 0; }
+.view.large { cursor: grab; }
+.view.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+
+/* ================= KONTAKT ================= */
+
+.contact { max-width: 980px; margin: 48px auto 0; padding: 24px; background: #2a2a2a; }
+.contact p { margin: 0 0 10px; font-size: 16px; line-height: 1.5; }
+.contact .available { font-size: 24px; font-weight: 700; line-height: 1.3; }
+.contact a { display: inline-block; padding: 6px 0; }
+
+/* ================= FUSS ================= */
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 36px; font-size: 15px; }
+.foot a { display: inline-block; padding: 12px 0; }
+
+/* ================= HANDY ================= */
+
+@media (max-width: 1039px) {
+  /* B-Pipe läuft am rechten Rand, die Felder nutzen die volle Breite */
+  .graph { --trunk: 18px; --edge: 18px; --box: 100%; --input: 20px; max-width: 600px; }
+  .head { display: block; }
+  .intro { width: auto; padding-bottom: 26px; }
+  .read { width: min(100%, 400px); margin-right: 0; }
+  .background { margin-right: 0; }
+  .background::after { --pipe: 17px; }
+  .background::before { right: 15.5px; }
+  .cv { margin-right: 0; padding: 0 38px 22px 10px; }
+  .cv h2 { position: static; margin: 0 0 10px; font-size: 36px; }
+  .job { margin-bottom: 18px; }
+  .freelance { width: auto; margin-right: 0; }
+  .freelance::after { --pipe: 15px; }
+  .freelance { padding-right: 40px; }
+  .dot { right: 10px; }
+}
+
 @media (max-width: 768px) {
-  body {
-    padding: 20px;
-  }
-
-  h1 {
-    font-size: 24px;
-  }
-
-  p {
-    font-size: 14px;
-  }
+  :root { --side: 16px; }
+  body { padding-top: max(20px, env(safe-area-inset-top)); }
+  h1 { font-size: 24px; }
+  .top { margin-bottom: 24px; }
+  .hint { font-size: 13px; }
+  .area:not(.zoomed) .zoom { position: static; }
+  .contact { margin-top: 28px; padding: 18px; }
+  .contact .available { font-size: 20px; }
+  .sticky { padding: 18px 16px 10px; font-size: 16px; }
+  .sticky h2 { font-size: 24px; }
+  .tools { column-gap: 10px; padding: 16px 16px 18px; }
+  .tools li { gap: 10px; font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .hint span { visibility: hidden; }
+  .top { column-gap: 8px; }
+  .tools { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 
 <body>
+<div class="page">
 
-<h1>About</h1>
+<header class="top">
+  <div>
+    <h1>About</h1>
+    <p>Compositor &amp; VFX Artist</p>
+  </div>
+  <div class="lang" role="group" aria-label="Sprache / Language">
+    <button type="button" value="en" aria-label="English">EN</button>
+    <button type="button" value="de" aria-label="Deutsch">DE</button>
+  </div>
+  <p class="now">
+    <span lang="de">Verfügbar ab Februar 2027</span>
+    <span lang="en">Available from February 2027</span>
+    <a href="mailto:peerboysen@mailbox.org">peerboysen@mailbox.org</a>
+    <a href="tel:+491714902789">+49 (0) 171 490 27 89</a>
+  </p>
+</header>
 
-<p>
-Hey i am a passionatet Compositor & VFX Artist focused on commercial
+<main>
+
+<!-- ================= NODE GRAPH ================= -->
+
+<div class="area">
+
+<p class="hint">
+  <span lang="de"><span class="mouse">Strg + Mausrad zum Zoomen, Ziehen zum Verschieben</span><span class="touch">Zoom: zwei Finger</span></span>
+  <span lang="en"><span class="mouse">Ctrl + scroll to zoom, drag to move</span><span class="touch">Pinch to zoom</span></span>
 </p>
 
-<p>
-I work primarily in Nuke Studio and Resolve and merge Compositing with Online Editing, I collaborat on-site and remotely across advertising and film. I can take complete projects from setup through delivery and bring expertise in Blender, Resolve, and ComfyUI.
-I currently work in Nuke Indie
-Reach out anytime – happy to connect.
-</p>
+<div class="zoom" role="group" aria-label="Zoom">
+  <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+  <button type="button" data-zoom="reset" class="percent" aria-label="Zoom 100 %">100 %</button>
+  <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+  <button type="button" data-zoom="fit" aria-label="Fit" title="F">F</button>
+</div>
 
-</p>
+<div class="view" tabindex="0" role="region" aria-label="Node Graph">
+<div class="stage">
+<div class="graph">
 
-<p>
-Based in Hamburg, Germany.
-</p>
+<div class="head">
+<div class="intro">
 
-Contact:<br>
-<a href="mailto:peerboysen@mailbox.org">peerboysen@mailbox.org</a><br>
-+49 (0) 171 490 27 89
-</p>
+<section class="sticky">
+  <h2 lang="de">Hey, ich bin Peer Boysen</h2>
+      <h2 lang="en">Hey, I'm Peer Boysen</h2>
+  <p lang="de">31 und gebürtiger Hamburger. Als VFX Compositing Artist und Online Artist arbeite ich an visuellen Effekten für Werbung und Fernsehen. Mein Schwerpunkt ist Compositing, ergänzt durch viele weitere technische Fähigkeiten. Das meiste habe ich direkt am Projekt gelernt. Ich arbeite mich schnell ein, bin gründlich und mit Leidenschaft dabei. Qualität steht für mich immer im Vordergrund. Mein Anspruch ist Premium: Bilder, die nicht nur technisch stimmen, sondern vor allem etwas auslösen und im Gedächtnis bleiben.</p>
+      <p lang="en">31, born and raised in Hamburg, Germany. I'm a VFX compositing artist and online artist working in visual effects for commercials and television. A wide array of technical skills complements my compositing focus. I learned most of them hands-on. I adapt fast and work thoroughly and with passion. Quality always comes first for me. My standard is premium: images that are not just technically correct, but above all spark something and stay in people's minds.</p>
+  <span class="name" aria-hidden="true">Sticky Note</span>
+</section>
 
-<p>
-<a href="index.html">← Back to Portfolio</a>
-</p>
+<section class="tools">
+  <h2>Tools</h2>
+  <div>
+    <h3>Compositing</h3>
+    <ul>
+      <li><img src="logos/nukex.png" width="34" height="34" alt="">NukeX</li>
+      <li><img src="logos/mocha.svg" width="34" height="34" alt="">Mocha</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Online Finishing</h3>
+    <ul>
+      <li><img src="logos/hiero.png" width="34" height="34" alt="">Hiero / Nuke Studio</li>
+      <li><img src="logos/davinci-resolve.png" width="34" height="34" alt="">DaVinci Resolve / Fusion</li>
+      <li><img src="logos/flame.svg" width="34" height="34" alt="">Flame</li>
+    </ul>
+  </div>
+  <div>
+    <h3>3D</h3>
+    <ul>
+      <li><img src="logos/blender.png" width="34" height="34" alt="">Blender</li>
+    </ul>
+  </div>
+  <div>
+    <h3 lang="de">KI</h3>
+      <h3 lang="en">AI</h3>
+    <ul>
+      <li><img src="logos/comfyui.svg" width="34" height="34" alt="">ComfyUI</li>
+      <li><img src="logos/higgsfield.png" width="34" height="34" alt="">Higgsfield</li>
+      <li><img src="logos/claude.svg" width="34" height="34" alt="">Claude</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+<div class="start">
+
+<figure class="read">
+  <img src="about-foto.jpg" width="1200" height="900" alt="Auf dem Sofa mit zwei schwarzen Hunden / On the sofa with two black dogs">
+  <figcaption aria-hidden="true">Read1<br>CaluPeerBruno.jpg</figcaption>
+</figure>
+
+<div class="gap" aria-hidden="true"></div>
+
+<section class="box background">
+  <h2>BACKGROUND – How it started</h2>
+  <p lang="de">Angefangen hat alles mit einer Kamera und Skatevideos. Es folgten eine Ausbildung im Skateshop und ein nachgeholtes Abi. Dann war klar: Ich mache meine Leidenschaft jetzt zum Beruf.</p>
+      <p lang="en">It all started with a camera and skate videos. Then came an apprenticeship in a skate shop, and I went back to finish school. After that it was clear: I'm turning my passion into my profession.</p>
+</section>
+
+<div class="gap" aria-hidden="true"></div>
+
+</div>
+</div>
+
+<section class="cv">
+  <h2 lang="de">Erfahrung</h2>
+      <h2 lang="en">Experience</h2>
+
+  <section class="box job infected">
+    <h3>APPRENTICESHIP – INFECTED</h3>
+    <p lang="de">Mein Einstieg in die VFX: zweite Ausbildung, kreativ und technisch voll gefordert und sofort gewusst: Das ist mein Traum.</p>
+      <p lang="en">My way into VFX: a second apprenticeship, fully challenged creatively and technically. I knew right away: this is my dream.</p>
+    <span class="wire" aria-hidden="true"><span class="merge"><span>Merge1</span><i class="a">A</i><i class="b">B</i></span></span>
+  </section>
+
+  <section class="box job sehsucht">
+    <h3>Compositor – Sehsucht</h3>
+    <p lang="de">Prep, CG-Compositing und Online-Mastering in Resolve, in einem Studio, das für High-End-3D-Animation bekannt ist.</p>
+      <p lang="en">Prep, CG compositing and online mastering in Resolve, at a studio known for high-end 3D animation.</p>
+    <span class="wire" aria-hidden="true"><span class="merge"><span>Merge2</span><i class="a">A</i><i class="b">B</i></span></span>
+  </section>
+
+  <section class="box job">
+    <h3>Compositor – Deli Creative Collective</h3>
+    <p lang="de">Klassische Postproduktion in hohem Tempo. Hier kam zu Nuke und Resolve noch etwas Flame im Bereich Online Editing dazu.</p>
+      <p lang="en">Classic, fast-paced post-production. Here I added some Flame for online editing to Nuke and Resolve.</p>
+    <span class="wire" aria-hidden="true"><span class="merge"><span>Merge3</span><i class="a">A</i><i class="b">B</i></span></span>
+  </section>
+
+  <section class="box job">
+    <h3>Compositor – Harbour Plugin Postproduktion</h3>
+    <p lang="de">Als einziger Artist in einem Startup habe ich das Compositing eigenverantwortlich übernommen.</p>
+      <p lang="en">As the only artist at a startup, I handled the compositing on my own.</p>
+    <span class="wire" aria-hidden="true"><span class="merge"><span>Merge4</span><i class="a">A</i><i class="b">B</i></span></span>
+  </section>
+
+  <section class="box job">
+    <h3>Compositor – Cobblestone Filmproduktion</h3>
+    <p lang="de">Compositing und Online Editing, regelmäßig auch live in Sessions mit Kunden.</p>
+      <p lang="en">Compositing and online editing, including regular live sessions with clients.</p>
+    <span class="wire" aria-hidden="true"><span class="merge"><span>Merge5</span><i class="a">A</i><i class="b">B</i></span></span>
+  </section>
+</section>
+
+<div class="gap long" aria-hidden="true"></div>
+
+<section class="box freelance">
+  <p lang="de">Freelancer in Hamburg, vor Ort und remote. Ein Ansprechpartner vom Setup bis zur finalen Auslieferung: Compositing, Online Editing, Blender und KI aus einer Hand. Kurzer Weg und schnelle Ergebnisse. Mit meinem breiten Netzwerk an Freelancern liefere ich auf Wunsch auch komplette Filme.</p>
+      <p lang="en">Freelancer in Hamburg, on-site and remote. One point of contact from setup to final delivery: compositing, online editing, Blender and AI, all from one source. That means short lines of communication and fast results. With my wide network of freelancers, I can also deliver complete films.</p>
+  <span class="dot" aria-hidden="true"></span>
+</section>
+
+</div>
+</div>
+</div>
+
+</div>
+
+<!-- ================= KONTAKT ================= -->
+
+<section class="contact">
+  <p class="available" lang="de">Verfügbar ab Februar 2027</p>
+      <p class="available" lang="en">Available from February 2027</p>
+  <p lang="de">Du hast ein Projekt? Melde dich gern.</p>
+      <p lang="en">Got a project in mind? Get in touch.</p>
+  <p>
+  <a href="mailto:peerboysen@mailbox.org">peerboysen@mailbox.org</a><br>
+  <a href="tel:+491714902789">+49 (0) 171 490 27 89</a>
+  </p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <a href="index.html" lang="de">← Zurück zum Portfolio</a>
+  <a href="index.html" lang="en">← Back to Portfolio</a>
+  <span lang="de"><a href="impressum.html">Impressum</a> &nbsp; <a href="datenschutz.html">Datenschutz</a></span>
+  <span lang="en"><a href="impressum.html">Legal notice (German)</a> &nbsp; <a href="datenschutz.html">Privacy (German)</a></span>
+</footer>
+
+</div>
+
+<script>
+/* Sprache umschalten und merken */
+const buttons = document.querySelectorAll('.lang button');
+
+function setLanguage(lang) {
+  document.documentElement.lang = lang;
+  buttons.forEach(b => b.setAttribute('aria-pressed', b.value === lang));
+}
+
+buttons.forEach(b => b.addEventListener('click', () => {
+  setLanguage(b.value);
+  try { localStorage.setItem('lang', b.value); } catch (e) {}
+}));
+
+setLanguage(document.documentElement.lang);
+
+/* ================= ZOOM IM NODE GRAPH ================= */
+
+const view = document.querySelector('.view');
+const stage = document.querySelector('.stage');
+const graph = document.querySelector('.graph');
+const percent = document.querySelector('.percent');
+
+const MIN = 0.35;
+const MAX = 4;
+const NAMES_FROM = 1.4; /* ab diesem Zoom stehen die Namen in den Merges */
+let zoom = 1;
+
+/* Zeichnet den Graph in der aktuellen Zoomstufe. Bei 100 % gilt das normale Layout. */
+function render() {
+  const scrolled = view.scrollLeft;
+  view.classList.remove('scaled');
+  stage.style.cssText = graph.style.cssText = '';
+  if (zoom !== 1) {
+    const width = graph.offsetWidth;
+    const height = graph.offsetHeight;
+    const side = parseFloat(getComputedStyle(view).paddingLeft);
+    /* reingezoomt bleibt links und rechts Platz, damit sich jeder Node in die Mitte holen lässt */
+    const space = zoom > 1 ? view.clientWidth : side * 2;
+    const full = Math.max(view.clientWidth, width * zoom + space);
+    view.classList.add('scaled');
+    stage.style.width = full + 'px';
+    stage.style.height = height * zoom + 'px';
+    graph.style.width = width + 'px';
+    graph.style.left = (full - width * zoom) / 2 + 'px';
+    graph.style.transform = 'scale(' + zoom + ')';
+  }
+  view.scrollLeft = scrolled;
+  view.classList.toggle('large', zoom > 1);
+  view.parentElement.classList.toggle('zoomed', zoom !== 1);
+  view.classList.toggle('names', zoom >= NAMES_FROM);
+  percent.textContent = Math.round(zoom * 100) + ' %';
+}
+
+/* Zoomt so, dass der Punkt unter Maus oder Fingern stehen bleibt */
+function zoomTo(value, x, y, fromX = x, fromY = y) {
+  value = Math.min(Math.max(value, MIN), MAX);
+  if (Math.abs(value - 1) < 0.02) value = 1;
+  const before = graph.getBoundingClientRect();
+  const px = (fromX - before.left) / zoom;
+  const py = (fromY - before.top) / zoom;
+  zoom = value;
+  render();
+  const after = graph.getBoundingClientRect();
+  view.scrollLeft += after.left + px * zoom - x;
+  window.scrollBy(0, after.top + py * zoom - y);
+}
+
+/* Mitte des sichtbaren Graph-Ausschnitts, für Buttons und Tasten */
+function zoomCentered(value) {
+  const box = view.getBoundingClientRect();
+  const top = Math.max(box.top, 0);
+  const bottom = Math.min(box.bottom, window.innerHeight);
+  zoomTo(value, box.left + box.width / 2, (top + bottom) / 2);
+}
+
+/* Wie F in Nuke: den ganzen Graph ins Fenster einpassen */
+function fit() {
+  zoom = 1;
+  render();
+  zoom = Math.max(MIN, Math.min(1, (window.innerHeight - 90) / graph.offsetHeight));
+  render();
+  window.scrollBy(0, view.getBoundingClientRect().top - 70);
+}
+
+const actions = {
+  in: () => zoomCentered(zoom * 1.5),
+  out: () => zoomCentered(zoom / 1.5),
+  reset: () => zoomCentered(1),
+  fit
+};
+
+document.querySelectorAll('.zoom button').forEach(b => {
+  b.addEventListener('click', () => actions[b.dataset.zoom]());
+});
+
+/* Tasten gelten nur, wenn der Graph angeklickt oder per Tab gewählt ist */
+view.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const action = { '+': 'in', '=': 'in', '-': 'out', '0': 'reset', 'f': 'fit', 'F': 'fit' }[e.key];
+  if (!action) return;
+  e.preventDefault();
+  actions[action]();
+});
+
+/* Strg + Mausrad oder zwei Finger auf dem Touchpad. Ohne Strg scrollt die Seite normal. */
+view.addEventListener('wheel', e => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  const delta = Math.max(-60, Math.min(60, e.deltaMode ? e.deltaY * 20 : e.deltaY));
+  zoomTo(zoom * Math.exp(-delta * 0.005), e.clientX, e.clientY);
+}, { passive: false });
+
+/* Ziehen: linke Maustaste, sobald reingezoomt ist, mittlere Taste immer */
+let drag = null;
+view.addEventListener('mousedown', e => {
+  if (e.button !== 1 && !(e.button === 0 && zoom > 1)) return;
+  e.preventDefault();
+  view.focus({ preventScroll: true });
+  drag = { x: e.clientX, y: e.clientY };
+  view.classList.add('dragging');
+});
+window.addEventListener('mousemove', e => {
+  if (!drag) return;
+  view.scrollLeft -= e.clientX - drag.x;
+  window.scrollBy(0, drag.y - e.clientY);
+  drag = { x: e.clientX, y: e.clientY };
+});
+window.addEventListener('mouseup', () => {
+  drag = null;
+  view.classList.remove('dragging');
+});
+
+/* iPhone und iPad: zwei Finger zoomen und verschieben, ein Finger scrollt normal */
+let pinch = null;
+function fingers(e) {
+  const [a, b] = e.touches;
+  return {
+    x: (a.clientX + b.clientX) / 2,
+    y: (a.clientY + b.clientY) / 2,
+    size: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
+  };
+}
+view.addEventListener('touchstart', e => {
+  pinch = e.touches.length === 2 ? fingers(e) : null;
+  if (pinch && e.cancelable) e.preventDefault();
+}, { passive: false });
+view.addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length !== 2) return;
+  if (e.cancelable) e.preventDefault();
+  const now = fingers(e);
+  zoomTo(zoom * now.size / pinch.size, now.x, now.y, pinch.x, pinch.y);
+  pinch = now;
+}, { passive: false });
+['touchend', 'touchcancel'].forEach(type => view.addEventListener(type, () => { pinch = null; }));
+
+/* Safari: eigenes Zoomen der ganzen Seite über dem Graph verhindern, Mac-Touchpad übernehmen */
+const canHover = window.matchMedia('(hover: hover)').matches;
+let gesture = 1;
+view.addEventListener('gesturestart', e => { e.preventDefault(); gesture = zoom; });
+view.addEventListener('gesturechange', e => {
+  e.preventDefault();
+  if (!pinch && e.clientX !== undefined && canHover) zoomTo(gesture * e.scale, e.clientX, e.clientY);
+});
+
+window.addEventListener('resize', () => { if (zoom !== 1) render(); });
+buttons.forEach(b => b.addEventListener('click', render));
+</script>
 
 </body>
 </html>
