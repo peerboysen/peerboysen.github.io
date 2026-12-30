@@ -45,7 +45,7 @@ a { color: white; }
 a:hover { color: #f4b52e; }
 a:focus-visible, button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 
-.top, .hint, .zoom, .contact, .foot {
+.top, .hint, .zoom, .lang, .contact, .foot {
   width: min(980px, 100% - var(--left) - var(--right));
   margin-left: auto !important;
   margin-right: auto !important;
@@ -73,7 +73,18 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 500; }
 .now span { font-weight: 700; }
 .now a { padding: 10px 0; }
 
-.lang { display: flex; flex: none; border-radius: 3px; overflow: hidden; }
+/* Läuft beim Scrollen mit, rechts neben der Zoom-Leiste */
+.lang {
+  position: sticky;
+  top: 10px;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  height: 44px;
+  margin-top: -64px;
+  margin-bottom: 20px;
+  pointer-events: none;
+}
 .lang button {
   width: 48px;
   height: 44px;
@@ -83,6 +94,8 @@ h1 { margin: 0 0 8px; font-size: 32px; font-weight: 500; }
   color: #fff;
   font: 13px var(--node-font);
   cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
 }
 html[lang="de"] .lang [value="de"],
 html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
@@ -111,6 +124,10 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
 .box h2, .box h3 { margin: 0 0 4px; font: inherit; }
 .box p { margin: 0; }
 .box { font-size: 15px; line-height: 1.5; }
+
+/* Name des Backdrops, ganz klein unten links wie in Nuke */
+.backdrop { position: absolute; left: 8px; bottom: 6px; color: #b4b4b4; font-size: 8px; line-height: 1; }
+.cv > .backdrop { color: #000; }
 
 /* Oben: links Sticky Note und Tools, rechts Foto und Background.
    Die B-Pipe unter dem Background füllt die restliche Höhe. */
@@ -312,8 +329,9 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
   display: flex;
   justify-content: flex-end;
   height: 44px;
-  margin-top: -44px !important;
-  margin-bottom: 20px !important;
+  margin-top: -44px;
+  margin-bottom: 20px;
+  padding-right: 104px; /* Platz für den Sprachumschalter */
   pointer-events: none;
 }
 .zoom button {
@@ -383,7 +401,8 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
   body { padding-top: max(20px, env(safe-area-inset-top)); }
   h1 { font-size: 24px; }
   .top { margin-bottom: 24px; }
-  .hint { font-size: 13px; }
+  .hint { height: 30px; font-size: 13px; line-height: 20px; }
+  .zoom { margin-top: 0; }
   .area:not(.zoomed) .zoom { position: static; }
   .contact { margin-top: 28px; padding: 18px; }
   .contact .available { font-size: 20px; }
@@ -393,8 +412,8 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
   .tools li { gap: 10px; font-size: 14px; }
 }
 @media (max-width: 360px) {
-  .hint span { visibility: hidden; }
-  .top { column-gap: 8px; }
+  .zoom { padding-right: 96px; }
+  .zoom .percent { width: 60px; padding: 0; }
   .tools { grid-template-columns: 1fr; }
 }
 </style>
@@ -411,10 +430,6 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
   <div>
     <h1>About</h1>
     <p>Compositor &amp; VFX Artist</p>
-  </div>
-  <div class="lang" role="group" aria-label="Sprache / Language">
-    <button type="button" value="en" aria-label="English">EN</button>
-    <button type="button" value="de" aria-label="Deutsch">DE</button>
   </div>
   <p class="now">
     <span lang="de">Verfügbar ab Februar 2027</span>
@@ -440,6 +455,11 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
   <button type="button" data-zoom="reset" class="percent" aria-label="Zoom 100 %">100 %</button>
   <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
   <button type="button" data-zoom="fit" aria-label="Fit" title="F">F</button>
+</div>
+
+<div class="lang" role="group" aria-label="Sprache / Language">
+  <button type="button" value="en" aria-label="English">EN</button>
+  <button type="button" value="de" aria-label="Deutsch">DE</button>
 </div>
 
 <div class="view" tabindex="0" role="region" aria-label="Node Graph">
@@ -505,6 +525,7 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
   <h2>BACKGROUND – How it started</h2>
   <p lang="de">Angefangen hat alles mit einer Kamera und Skatevideos. Es folgten eine Ausbildung im Skateshop und ein nachgeholtes Abi. Dann war klar: Ich mache meine Leidenschaft jetzt zum Beruf.</p>
       <p lang="en">It all started with a camera and skate videos. Then came an apprenticeship in a skate shop, and I went back to finish school. After that it was clear: I'm turning my passion into my profession.</p>
+  <span class="backdrop" aria-hidden="true">Backdrop1</span>
 </section>
 
 <div class="gap" aria-hidden="true"></div>
@@ -520,6 +541,7 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
     <h3>APPRENTICESHIP – INFECTED</h3>
     <p lang="de">Mein Einstieg in die VFX: zweite Ausbildung, kreativ und technisch voll gefordert und sofort gewusst: Das ist mein Traum.</p>
       <p lang="en">My way into VFX: a second apprenticeship, fully challenged creatively and technically. I knew right away: this is my dream.</p>
+    <span class="backdrop" aria-hidden="true">Backdrop3</span>
     <span class="wire" aria-hidden="true"><span class="merge"><span>Merge1</span><i class="a">A</i><i class="b">B</i></span></span>
   </section>
 
@@ -527,6 +549,7 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
     <h3>Compositor – Sehsucht</h3>
     <p lang="de">Prep, CG-Compositing und Online-Mastering in Resolve, in einem Studio, das für High-End-3D-Animation bekannt ist.</p>
       <p lang="en">Prep, CG compositing and online mastering in Resolve, at a studio known for high-end 3D animation.</p>
+    <span class="backdrop" aria-hidden="true">Backdrop4</span>
     <span class="wire" aria-hidden="true"><span class="merge"><span>Merge2</span><i class="a">A</i><i class="b">B</i></span></span>
   </section>
 
@@ -534,6 +557,7 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
     <h3>Compositor – Deli Creative Collective</h3>
     <p lang="de">Klassische Postproduktion in hohem Tempo. Hier kam zu Nuke und Resolve noch etwas Flame im Bereich Online Editing dazu.</p>
       <p lang="en">Classic, fast-paced post-production. Here I added some Flame for online editing to Nuke and Resolve.</p>
+    <span class="backdrop" aria-hidden="true">Backdrop5</span>
     <span class="wire" aria-hidden="true"><span class="merge"><span>Merge3</span><i class="a">A</i><i class="b">B</i></span></span>
   </section>
 
@@ -541,6 +565,7 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
     <h3>Compositor – Harbour Plugin Postproduktion</h3>
     <p lang="de">Als einziger Artist in einem Startup habe ich das Compositing eigenverantwortlich übernommen.</p>
       <p lang="en">As the only artist at a startup, I handled the compositing on my own.</p>
+    <span class="backdrop" aria-hidden="true">Backdrop6</span>
     <span class="wire" aria-hidden="true"><span class="merge"><span>Merge4</span><i class="a">A</i><i class="b">B</i></span></span>
   </section>
 
@@ -548,8 +573,10 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
     <h3>Compositor – Cobblestone Filmproduktion</h3>
     <p lang="de">Compositing und Online Editing, regelmäßig auch live in Sessions mit Kunden.</p>
       <p lang="en">Compositing and online editing, including regular live sessions with clients.</p>
+    <span class="backdrop" aria-hidden="true">Backdrop7</span>
     <span class="wire" aria-hidden="true"><span class="merge"><span>Merge5</span><i class="a">A</i><i class="b">B</i></span></span>
   </section>
+  <span class="backdrop" aria-hidden="true">Backdrop2</span>
 </section>
 
 <div class="gap long" aria-hidden="true"></div>
@@ -557,6 +584,7 @@ html[lang="en"] .lang [value="en"] { background: #f4b52e; color: #0c0c0c; }
 <section class="box freelance">
   <p lang="de">Freelancer in Hamburg, vor Ort und remote. Ein Ansprechpartner vom Setup bis zur finalen Auslieferung: Compositing, Online Editing, Blender und KI aus einer Hand. Kurzer Weg und schnelle Ergebnisse.</p>
       <p lang="en">Freelancer in Hamburg, on-site and remote. One point of contact from setup to final delivery: compositing, online editing, Blender and AI, all from one source. That means short lines of communication and fast results.</p>
+  <span class="backdrop" aria-hidden="true">Backdrop8</span>
   <span class="dot" aria-hidden="true"></span>
 </section>
 
@@ -600,7 +628,13 @@ function setLanguage(lang) {
 }
 
 buttons.forEach(b => b.addEventListener('click', () => {
+  /* Das oberste sichtbare Feld bleibt stehen, auch wenn der Text darüber länger oder kürzer wird */
+  const field = [...document.querySelectorAll('.sticky, .tools, .read, .box, .contact')]
+    .find(f => f.getBoundingClientRect().bottom > 60);
+  const before = field && field.getBoundingClientRect().top;
   setLanguage(b.value);
+  render();
+  if (field && before < 60) window.scrollBy(0, field.getBoundingClientRect().top - before);
   try { localStorage.setItem('lang', b.value); } catch (e) {}
 }));
 
@@ -756,7 +790,6 @@ view.addEventListener('gesturechange', e => {
 });
 
 window.addEventListener('resize', () => { if (zoom !== 1) render(); });
-buttons.forEach(b => b.addEventListener('click', render));
 </script>
 
 </body>
