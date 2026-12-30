@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Peer Boysen – VFX & Compositing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #000;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Seitenabstand, auf dem iPhone im Querformat mindestens bis neben die Kamera */
+:root {
+  --side: 30px;
+  --left: max(var(--side), env(safe-area-inset-left));
+  --right: max(var(--side), env(safe-area-inset-right));
+  --bottom: env(safe-area-inset-bottom);
+}
+
+/* Einrasten nur bei Touch. Am Desktop übernimmt das Mausrad-Script, beides
+   zusammen lässt die Seite beim Bedienen der Leiste zurückspringen. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  html { scroll-snap-type: y mandatory; }
+}
+
+body {
+  overflow-y: scroll;
+}
+
+/* ================= SECTIONS ================= */
+
+.section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh; /* Handy: Leiste nicht hinter der Browserleiste */
+  scroll-snap-align: start;
+  overflow: hidden;
+}
+
+/* Vimeo Video */
+.section iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  pointer-events: none; /* verhindert Finger-Cursor */
+}
+
+/* ================= TEXT ================= */
+
+.content {
+  position: absolute;
+  top: 20px;
+  left: var(--left);
+  z-index: 5;
+  color: white;
+  line-height: 1.35;
+}
+
+h1 {
+  margin: 0 0 2px 0;
+  font-size: 32px;
+  font-weight: 500;
+}
+
+p, .extra-info {
+  margin: 2px 0 0;
+  font-size: 14px;
+  opacity: 0.85;
+  white-space: pre-line;
+}
+
+/* iPhone macht aus der Telefonnummer einen Link */
+.extra-info a { color: inherit; }
+
+/* ================= ABOUT LINK ================= */
+
+.about-link {
+  margin-left: 15px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.about-link a {
+  color: white;
+}
+
+/* Video 2 bis 6: Link oben links über dem Video */
+.section > .about-link {
+  position: absolute;
+  top: 20px;
+  left: var(--left);
+  z-index: 5;
+  margin-left: 0;
+}
+
+/* ================= VIDEO CAPTION ================= */
+
+.video-caption {
+  position: absolute;
+  bottom: calc(40px + var(--bottom));
+  left: var(--left);
+  z-index: 5;
+  color: white;
+  font-size: 18px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.video-caption:hover {
+  text-decoration: underline;
+}
+
+/* ================= SPULLEISTE ================= */
+/* Wird im Script (createTimeline) für jede Section erzeugt */
+
+.timeline {
+  position: absolute;
+  left: var(--left);
+  right: var(--right);
+  bottom: calc(4px + var(--bottom));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 32px;
+  color: white;
+  font-size: 12px;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.timeline > * {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+/* iPhone: Ton geht nur per Button, deshalb bleibt er sichtbar, solange es stumm ist */
+.timeline.visible > *,
+.no-volume .timeline-sound.muted {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.timeline-play,
+.timeline-sound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+.timeline-play { margin-left: -8px; }
+
+.timeline-play svg,
+.timeline-sound svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.timeline-range {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  accent-color: white;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* Klicks immer am Button ankommen lassen, die Symbole werden beim Umschalten ersetzt */
+.timeline svg,
+.center-play svg { pointer-events: none; }
+
+/* Play/Pause in der Bildmitte: Maus sieht es kurz aufblitzen, Touch kann es antippen */
+.center-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  padding: 0;
+  background: rgba(0,0,0,0.55);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.center-play svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+
+.center-play.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.center-play.flash { animation: center-flash 0.6s ease-out; }
+
+@keyframes center-flash {
+  from { opacity: 1; transform: scale(0.8); }
+  to   { opacity: 0; transform: scale(1.3); }
+}
+
+.timeline-volume {
+  width: 80px;
+  height: 32px;
+  margin: 0 0 0 -8px;
+  accent-color: white;
+  cursor: pointer;
+}
+
+/* Handys und Tablets: Lautstärke über die Gerätetasten */
+.no-volume .timeline-volume { display: none; }
+.no-volume .timeline-sound { margin-right: -8px; }
+
+@media (hover: none) and (pointer: coarse) {
+  .timeline-volume { display: none; }
+  .timeline-sound { margin-right: -8px; }
+}
+
+.timeline-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 768px) {
+  :root { --side: 20px; }
+
+  h1 { font-size: 24px; }
+  p, .extra-info { font-size: 12px; }
+
+  .video-caption {
+    bottom: calc(44px + var(--bottom));
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= SECTION 1 ================= -->
+
+<section class="section">
+
+  <iframe
+    data-video
+    src="https://player.vimeo.com/video/1228953627?autoplay=1&muted=1&loop=1&background=1"
+    allow="autoplay; fullscreen">
+  </iframe>
+
+<div class="content">
+  <h1>
+    Peer Boysen
+    <span class="about-link">
+      <a href="about.html">About</a>
+    </span>
+  </h1>
+  <p>VFX & Compositing Artist</p>
+  <p class="extra-info">
+Nuke on-site and remote – contact /
+peerboysen@mailbox.org / +49 (0) 171 490 27 89
+20257 Hamburg
+<a href="impressum.html">Impressum</a> / <a href="datenschutz.html">Datenschutz</a>
+  </p>
+</div>
+
+<div class="video-caption">
+  Compositing SHOWREEL : 2024
+</div>
+
+</section>
+
+  <!-- ================= SECTION 2 ================= -->
+
+<section class="section">
+
+  <iframe
+    data-video
+    src="https://player.vimeo.com/video/946210855?autoplay=1&muted=1&loop=1&background=1"
+    allow="autoplay; fullscreen">
+  </iframe>
+
+  <span class="about-link">
+      <a href="about.html">About</a>
+
+  </span>
+  <div class="video-caption"
+       onclick="window.open('https://infected.digital','_blank')">
+    STUDIO : INFECTED.DIGITAL – AUDI STORYTELLER
+  </div>
+
+</section>
+
+<!-- ================= SECTION 3 ================= -->
+
+<section class="section">
+
+  <iframe
+    data-video
+    src="https://player.vimeo.com/video/1044984552?autoplay=1&muted=1&loop=1&background=1"
+    allow="autoplay; fullscreen">
+  </iframe>
+
+    <span class="about-link">
+      <a href="about.html">About</a>
+    </span>
+
+  <div class="video-caption"
+       onclick="window.open('https://www.sehsucht.de','_blank')">
+    STUDIO : SEHSUCHT – ERNST & YOUNG SHAPE THE FUTURE
+  </div>
+
+</section>
+
+   <!-- ================= SECTION 4 ================= -->
+
+<section class="section">
+
+  <iframe
+    data-video
+    src="https://player.vimeo.com/video/958387410?autoplay=1&muted=1&loop=1&background=1"
+    allow="autoplay; fullscreen">
+  </iframe>
+
+  <span class="about-link">
+      <a href="about.html">About</a>
+
+  </span>
+  <div class="video-caption"
+       onclick="window.open('https://infected.digital','_blank')">
+    STUDIO : INFECTED.DIGITAL – VOLKSWAGEN ID CODE
+    </div>
+
+</section>
+
+<!-- ================= SECTION 5 ================= -->
+
+<section class="section">
+
+  <iframe
+    data-video
+    src="https://player.vimeo.com/video/1161896347?autoplay=1&muted=1&loop=1&background=1"
+    allow="autoplay; fullscreen">
+  </iframe>
+
+    <span class="about-link">
+      <a href="about.html">About</a>
+    </span>
+
+  <div class="video-caption"
+       onclick="window.open('https://www.sehsucht.de','_blank')">
+    STUDIO : SEHSUCHT - ADELHOLZENER ALPENQUELLE
+  </div>
+
+
+</section>
+
+  <!-- ================= SCRIPTS ================= -->
+
+<script src="https://player.vimeo.com/api/player.js"></script>
+
+<script>
+/* ================= SPULLEISTE ================= */
+
+/* iPhone und iPad erlauben Webseiten nicht, die Lautstärke zu ändern */
+const canSetVolume = (() => {
+  const test = document.createElement('video');
+  test.volume = 0.5;
+  return test.volume === 0.5;
+})();
+if (!canSetVolume) document.documentElement.classList.add('no-volume');
+
+const canHover = window.matchMedia('(hover: hover)');
+
+const HIDE_DELAY = 2500; /* Millisekunden ohne Bewegung bis zum Ausblenden */
+
+const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>';
+const ICON_SOUND_ON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5.5v5h3L8 14V2L4 5.5z"/><path d="M10.3 5a4 4 0 0 1 0 6M12.3 2.8a7 7 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const ICON_SOUND_OFF = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5.5v5h3L8 14V2L4 5.5z"/><path d="M10.5 5.7l4.6 4.6M15.1 5.7l-4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+
+function formatTime(seconds) {
+  const s = Math.floor(seconds);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+/* Baut Play/Pause, Zeitleiste, Zeitanzeige und Ton in eine Section ein */
+function createTimeline(section, player, { isPlaying, togglePlay, resume, pause, isMuted, toggleSound, setLevel }) {
+  const bar = document.createElement('div');
+  bar.className = 'timeline';
+  bar.innerHTML =
+    '<button type="button" class="timeline-play"></button>' +
+    '<input type="range" class="timeline-range" min="0" max="0" step="0.04" value="0" aria-label="Videoposition">' +
+    '<span class="timeline-time"></span>' +
+    '<button type="button" class="timeline-sound"></button>' +
+    '<input type="range" class="timeline-volume" min="0" max="1" step="0.05" value="0" aria-label="Lautstärke">';
+  section.appendChild(bar);
+
+  /* Doppelt den Button in der Leiste, deshalb für Tastatur und Vorleser ausgeblendet */
+  const center = document.createElement('button');
+  center.type = 'button';
+  center.className = 'center-play';
+  center.tabIndex = -1;
+  center.setAttribute('aria-hidden', 'true');
+  section.appendChild(center);
+
+  const playBtn = bar.querySelector('.timeline-play');
+  const soundBtn = bar.querySelector('.timeline-sound');
+  const volume = bar.querySelector('.timeline-volume');
+  const range = bar.querySelector('.timeline-range');
+  const time = bar.querySelector('.timeline-time');
+
+  let duration = 0;
+  let dragging = false;
+  let seeking = false;
+  let nextSeek = null;
+  let hideTimer;
+  let touch = !canHover.matches; /* letzte Eingabe per Finger? */
+
+  function showTime(seconds) {
+    time.innerText = formatTime(seconds) + ' / ' + formatTime(duration);
+  }
+
+  function setDuration(value) {
+    if (!value || value === duration) return;
+    duration = value;
+    range.max = value;
+    showTime(Number(range.value));
+  }
+
+  player.getDuration().then(setDuration).catch(() => {});
+
+  player.on('timeupdate', data => {
+    setDuration(data.duration);
+    if (dragging || seeking) return;
+    range.value = data.seconds;
+    showTime(data.seconds);
+  });
+
+  /* Immer nur ein Sprung gleichzeitig, danach zur neuesten Position */
+  async function seek(seconds) {
+    nextSeek = seconds;
+    if (seeking) return;
+    seeking = true;
+    while (nextSeek !== null) {
+      const target = nextSeek;
+      nextSeek = null;
+      try { await player.setCurrentTime(target); } catch (e) {}
+    }
+    seeking = false;
+  }
+
+  range.addEventListener('input', () => {
+    showTime(Number(range.value));
+    seek(Number(range.value));
+  });
+
+  /* Beim Ziehen anhalten, beim Loslassen weiterspielen */
+  range.addEventListener('pointerdown', e => {
+    dragging = true;
+    pause();
+    seekToFinger(e);
+  });
+  range.addEventListener('pointermove', e => { if (dragging) seekToFinger(e); });
+
+  /* Touch: Tippen und Ziehen auf der ganzen Leiste, nicht nur am kleinen Punkt */
+  function seekToFinger(e) {
+    if (e.pointerType !== 'touch' || !duration) return;
+    const box = range.getBoundingClientRect();
+    const position = Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1);
+    range.value = position * duration;
+    showTime(Number(range.value));
+    seek(Number(range.value));
+  }
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    if (isPlaying()) resume();
+    show();
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  playBtn.addEventListener('click', togglePlay);
+  center.addEventListener('click', togglePlay);
+  soundBtn.addEventListener('click', toggleSound);
+
+  /* Klick auf das Video. Maus: Play/Pause mit kurzem Symbol.
+     Touch: Tippen blendet Leiste und Button in der Mitte ein oder aus.
+     Wischen löst im Browser keinen Klick aus. */
+  let startedOnVideo = false; /* Ziehen von der Leiste ins Bild ist kein Klick aufs Video */
+  const onVideo = target => !target.closest('a, button, .content, .video-caption, .timeline');
+
+  section.addEventListener('pointerdown', e => {
+    touch = e.pointerType === 'touch';
+    startedOnVideo = onVideo(e.target);
+  }, true);
+  section.addEventListener('click', e => {
+    if (!startedOnVideo || !onVideo(e.target)) return;
+    if (touch) {
+      center.classList.contains('visible') ? hideNow() : show();
+      return;
+    }
+    center.innerHTML = isPlaying() ? ICON_PAUSE : ICON_PLAY;
+    togglePlay();
+    center.classList.remove('flash');
+    void center.offsetWidth; /* startet die Animation neu */
+    center.classList.add('flash');
+  });
+
+  /* Beim Ziehen auf 0 die Lautstärke von vorher behalten, damit der Ton-Button dorthin zurückkehrt */
+  let levelBefore = soundLevel;
+  volume.addEventListener('pointerdown', () => { levelBefore = soundLevel; });
+  volume.addEventListener('input', () => {
+    const level = Number(volume.value);
+    setLevel(level);
+    if (level === 0) soundLevel = levelBefore;
+  });
+  volume.addEventListener('change', () => { levelBefore = soundLevel; });
+
+  /* Einblenden bei Bewegung, Tippen oder Tastaturfokus */
+  function show() {
+    bar.classList.add('visible');
+    if (touch) {
+      center.classList.remove('flash');
+      center.innerHTML = isPlaying() ? ICON_PAUSE : ICON_PLAY;
+      center.classList.add('visible');
+    } else {
+      center.classList.remove('visible');
+    }
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, HIDE_DELAY);
+  }
+
+  function hide() {
+    if (dragging || (canHover.matches && bar.matches(':hover')) || bar.querySelector(':focus-visible')) {
+      hideTimer = setTimeout(hide, HIDE_DELAY);
+      return;
+    }
+    hideNow();
+  }
+
+  function hideNow() {
+    clearTimeout(hideTimer);
+    bar.classList.remove('visible');
+    center.classList.remove('visible');
+  }
+
+  ['pointermove', 'pointerdown', 'focusin', 'keydown'].forEach(type => {
+    section.addEventListener(type, e => {
+      /* Touch außerhalb der Leiste entscheidet erst der Klick oben */
+      if (e.pointerType === 'touch' && !e.target.closest('.timeline, .center-play')) return;
+      show();
+    });
+  });
+
+  function updateButtons() {
+    playBtn.innerHTML = isPlaying() ? ICON_PAUSE : ICON_PLAY;
+    playBtn.setAttribute('aria-label', isPlaying() ? 'Pause' : 'Play');
+    if (center.classList.contains('visible')) center.innerHTML = playBtn.innerHTML;
+    soundBtn.innerHTML = isMuted() ? ICON_SOUND_OFF : ICON_SOUND_ON;
+    soundBtn.setAttribute('aria-label', isMuted() ? 'Sound an' : 'Sound aus');
+    soundBtn.classList.toggle('muted', isMuted());
+    volume.value = isMuted() ? 0 : soundLevel;
+  }
+
+  updateButtons();
+  return { updateButtons, show, isDragging: () => dragging };
+}
+
+/* ================= TON ================= */
+/* Browser erlauben Ton erst nach einem Klick, Tippen oder Tastendruck.
+   Bis dahin läuft alles stumm, danach blendet der Ton von selbst ein.
+   iPhone: keine Blende möglich, der Ton startet über den Ton-Button. */
+
+const SOUND_DELAY = 5000; /* Millisekunden, die ein Video sichtbar ist, bevor der Ton kommt */
+const SOUND_FADE = 2500;  /* Dauer der Einblendung in Millisekunden */
+
+let soundLevel = 1;       /* Lautstärke von 0 bis 1, gilt für alle Videos */
+let soundWanted = true;   /* false, sobald der Besucher den Ton ausschaltet (gilt für alle Videos) */
+let soundUnlocked = !canSetVolume ? false : navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
+let soundBlocked = false; /* true, wenn der Browser den Ton trotzdem verweigert hat */
+
+function createSound(player, { isPlaying, isDragging, resume, onChange }) {
+  let muted = true;
+  let visible = false;
+  let waited = false;
+  let delayTimer;
+  let fadeId = 0; /* Eine neue Nummer bricht eine laufende Blende ab */
+
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  function mute() {
+    fadeId++;
+    muted = true;
+    player.setVolume(0).catch(() => {});
+    player.setMuted(true).catch(() => {}); /* Handys ignorieren setVolume */
+    onChange();
+  }
+
+  async function fadeIn() {
+    const id = ++fadeId;
+    const start = performance.now();
+    let checked = false;
+    muted = false;
+    onChange(true);
+
+    try {
+      /* Beides ohne Pause senden, sonst gilt der Klick auf dem iPhone nicht mehr */
+      const ready = player.setVolume(canSetVolume ? 0.01 : 1);
+      const unmuted = player.setMuted(false);
+      await Promise.all([ready, unmuted]);
+
+      if (!canSetVolume) {
+        await wait(300);
+        await checkBlocked(id);
+        return;
+      }
+
+      while (id === fadeId) {
+        const elapsed = performance.now() - start;
+        const progress = Math.min(elapsed / SOUND_FADE, 1);
+        await player.setVolume(Math.max(0.01, soundLevel * progress * progress));
+
+        /* Hat der Browser das Video wegen des Tons angehalten? Dann stumm weiter. */
+        if (!checked && elapsed > 500) {
+          checked = true;
+          await checkBlocked(id);
+        }
+        if (progress === 1) return;
+        await wait(50);
+      }
+    } catch (e) {
+      if (id === fadeId) blocked();
+    }
+  }
+
+  async function checkBlocked(id) {
+    const paused = await player.getPaused();
+    if (id === fadeId && paused && isPlaying() && !isDragging()) blocked();
+  }
+
+  /* Lautstärkeregler: sofort auf den gewählten Wert, ohne Blende */
+  async function setLevel(level) {
+    soundUnlocked = true;
+    soundBlocked = false;
+    soundWanted = level > 0;
+    if (!soundWanted) { mute(); return; }
+
+    const id = ++fadeId;
+    soundLevel = level;
+    muted = false;
+    onChange();
+
+    try {
+      await player.setVolume(level);
+      if (id !== fadeId) return;
+      await player.setMuted(false);
+      await wait(500);
+      await checkBlocked(id);
+    } catch (e) {
+      if (id === fadeId) blocked();
+    }
+  }
+
+  function blocked() {
+    soundBlocked = true;
+    mute();
+    if (visible && isPlaying()) resume();
+  }
+
+  /* Startet die Blende nur, wenn alles passt */
+  function tryFadeIn() {
+    if (visible && waited && muted && isPlaying() && !document.hidden &&
+        soundWanted && soundUnlocked && !soundBlocked) fadeIn();
+  }
+
+  function startWaiting() {
+    clearTimeout(delayTimer);
+    waited = false;
+    delayTimer = setTimeout(() => { waited = true; tryFadeIn(); }, SOUND_DELAY);
+  }
+
+  player.setVolume(0).catch(() => {});
+
+  return {
+    isMuted: () => muted,
+    tryFadeIn,
+    setLevel,
+
+    enter() { visible = true; startWaiting(); },
+    leave() { visible = false; clearTimeout(delayTimer); mute(); },
+
+    /* Browser-Tab gewechselt: stumm, bei Rückkehr neu einblenden */
+    tabChanged() {
+      if (!visible) return;
+      if (document.hidden) { clearTimeout(delayTimer); mute(); }
+      else startWaiting();
+    },
+
+    /* iPhone: Dieser Klick erlaubt den Ton auch für die übrigen, pausierten Videos */
+    allowWithClick() {
+      if (visible) return;
+      player.setMuted(false).catch(() => {});
+      player.setMuted(true).catch(() => {});
+    },
+
+    toggle() {
+      soundUnlocked = true;
+      if (!canSetVolume && muted) players.forEach(p => p.sound.allowWithClick());
+      soundBlocked = false;
+      soundWanted = muted;
+      muted ? fadeIn() : mute();
+    }
+  };
+}
+
+/* ================= VIDEO CONTROLS ================= */
+
+const sections = document.querySelectorAll('.section');
+const players = [];
+
+sections.forEach(section => {
+  const player = new Vimeo.Player(section.querySelector('iframe'));
+
+  /* Merkt sich, ob der Besucher das Video laufen lassen will */
+  let playing = true;
+  const isPlaying = () => playing;
+
+  let timeline;
+
+  /* Weiterspielen. Verweigert das Gerät den Start (z. B. Stromsparmodus am
+     iPhone), zeigt der Button danach richtig "Play" an. */
+  let resumeId = 0;
+  async function resume() {
+    const id = ++resumeId;
+    try { await player.play(); } catch (e) {}
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      const paused = await player.getPaused();
+      if (id !== resumeId || !paused || !playing || document.hidden || timeline.isDragging()) return;
+      playing = false;
+      timeline.updateButtons();
+      timeline.show();
+    } catch (e) {}
+  }
+
+  function pause() {
+    resumeId++;
+    player.pause().catch(() => {});
+  }
+
+  const sound = createSound(player, {
+    isPlaying,
+    isDragging: () => timeline.isDragging(),
+    resume,
+    onChange(showBar) {
+      timeline.updateButtons();
+      if (showBar) timeline.show();
+    }
+  });
+
+  function togglePlay() {
+    playing = !playing;
+    playing ? resume() : pause();
+    timeline.updateButtons();
+    sound.tryFadeIn();
+  }
+
+  timeline = createTimeline(section, player, {
+    isPlaying,
+    togglePlay,
+    resume,
+    pause,
+    isMuted: sound.isMuted,
+    toggleSound: sound.toggle,
+    setLevel: sound.setLevel
+  });
+
+  players.push({ section, player, isPlaying, resume, pause, sound });
+});
+
+/* Erste Interaktion gibt den Ton frei. Ton-Button und Lautstärkeregler regeln das selbst. */
+['click', 'keydown'].forEach(type => {
+  window.addEventListener(type, e => {
+    if (e.key === 'Escape' || !canSetVolume) return;
+    if (e.target.closest && e.target.closest('.timeline-sound, .timeline-volume')) return;
+    soundUnlocked = true;
+    players.forEach(p => p.sound.tryFadeIn());
+  });
+});
+
+document.addEventListener('visibilitychange', () => {
+  players.forEach(p => {
+    p.sound.tabChanged();
+    /* Das iPhone hält Videos beim Verlassen an */
+    if (!document.hidden && p.visible && p.isPlaying()) p.resume();
+  });
+});
+
+/* ================= AUTOPAUSE ON SCROLL ================= */
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    const item = players.find(p => p.section === entry.target);
+    if (!item) return;
+
+    if (entry.isIntersecting) {
+      item.visible = true;
+      if (item.isPlaying()) item.resume();
+      item.sound.enter();
+    } else {
+      item.visible = false;
+      item.pause();
+      item.sound.leave();
+    }
+  });
+}, { threshold: 0.6 });
+
+players.forEach(p => observer.observe(p.section));
+
+/* ================= SAFE SMOOTH WHEEL SCROLL ================= */
+
+let isSnapping = false;
+
+/* Aktuelle Section aus der Scrollposition bestimmen, damit das Mausrad
+   auch nach Scrollbalken, Tastatur oder Touch richtig weiterspringt */
+function getCurrentIndex() {
+  let nearest = 0;
+  sections.forEach((section, i) => {
+    const distance = Math.abs(section.getBoundingClientRect().top);
+    if (distance < Math.abs(sections[nearest].getBoundingClientRect().top)) nearest = i;
+  });
+  return nearest;
+}
+
+window.addEventListener('wheel', (e) => {
+
+  /* Mobile untouched */
+  if (window.innerWidth <= 768) return;
+
+  /* Middle click scroll erlauben */
+  if (e.buttons === 4) return;
+
+  /* Trackpad micro scroll ignorieren */
+  if (Math.abs(e.deltaY) < 40) return;
+
+  if (isSnapping) return;
+
+  isSnapping = true;
+
+  let currentIndex = getCurrentIndex();
+
+  if (e.deltaY > 0) {
+    currentIndex = Math.min(currentIndex + 1, sections.length - 1);
+  } else {
+    currentIndex = Math.max(currentIndex - 1, 0);
+  }
+
+  sections[currentIndex].scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+
+  setTimeout(() => {
+    isSnapping = false;
+  }, 800);
+
+}, { passive: true });
+</script>
+
+</body>
+</html>
